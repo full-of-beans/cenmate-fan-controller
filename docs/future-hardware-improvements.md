@@ -81,23 +81,24 @@ Both options eliminate six through-hole joints and permit reflow assembly. Indiv
 
 Reference: [onsemi MBT3904DW1T1G datasheet](https://www.onsemi.com/pdf/datasheet/mbt3904dw1t1-d.pdf).
 
-## Transition ordinary resistors from 0805 to 0603
+## Transition ordinary resistors and ceramic capacitors from 0805 to 0603
 
 **Status: Proposed — pending validation.**
 
-Evaluate standardizing ordinary low-power chip resistors on 0603 (1608 metric) rather than 0805 (2012 metric) for future revisions.
+Evaluate standardizing ordinary low-power chip resistors and suitable multilayer ceramic capacitors (MLCCs) on 0603 (1608 metric) rather than 0805 (2012 metric) for future revisions.
 
 | Parameter | 0805 | 0603 |
 | --- | ---: | ---: |
 | Nominal body dimensions | 2.0 × 1.25 mm | 1.6 × 0.8 mm |
 | Nominal body area | 2.50 mm² | 1.28 mm² |
 
-This represents about 49% less nominal body area per resistor, not necessarily the same reduction in PCB courtyard area. Potential benefits include routing flexibility and more compact placement. The existing Murata NCU18XH103F60RB thermistors TH1 and TH2 already use 0603 packages, providing relevant assembly experience with CMFC001.
+This represents about 49% less nominal body area per component, not necessarily the same reduction in PCB courtyard area. Potential benefits include routing flexibility and more compact placement. The existing Murata NCU18XH103F60RB thermistors TH1 and TH2 already use 0603 packages, providing relevant assembly experience with CMFC001.
 
-Evaluate PWM series resistors, tachometer bias resistors, thermistor pull-ups, gate bias resistors and any future ADC filter resistor. Retain larger packages wherever power dissipation, voltage rating, pulse capability, tolerance, temperature coefficient or rework requirements justify them. The high-current Kelvin shunt is excluded. Capacitor package changes are not part of this proposal.
+Evaluate PWM series resistors, tachometer bias resistors, thermistor pull-ups, gate bias resistors and any future ADC filter resistor. Retain larger packages wherever power dissipation, voltage rating, pulse capability, tolerance, temperature coefficient or rework requirements justify them. The high-current Kelvin shunt is excluded. For capacitors, C1–C4 currently use Samsung CL21B104KACNFNC (0805, 100 nF, 25 V, ±10%, X7R). Evaluate Samsung CL10B104KA8NFNC (0603, nominally 100 nF, 25 V, ±10%, X7R) or an equivalent as a common replacement for filtering and decoupling. Confirm exact ordering codes and datasheets before selection. Equal nominal ratings do not guarantee equal effective capacitance: compare DC-bias derating, temperature behavior, impedance, ESR/ESL and filtering performance at actual operating voltages. Retain larger capacitors where required. Use 0603 as the preferred ordinary passive package, not a mandatory size for every component.
 
 - [ ] Review CMFC001 assembly and rework experience before committing to smaller passives.
 - [ ] Verify electrical ratings and derating for each resistor and select suitable manufacturer parts.
+- [ ] Verify effective capacitance and impedance of candidate 0603 MLCCs at operating bias and temperature; validate decoupling and filter response.
 - [ ] Compare actual KiCad footprints, stencil apertures, routing and BOM cost.
 
 These proposals are independent of the analog current-sensing proposal and do not change the ordered CMFC001 hardware.
