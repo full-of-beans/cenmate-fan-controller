@@ -1,0 +1,56 @@
+# Future hardware improvements
+
+This document records independent proposals for future hardware revisions. Inclusion does not authorize implementation or change the ordered CMFC001 prototype.
+
+## Analog current sensing for cost and complexity reduction
+
+**Status: Proposed — pending validation.**
+
+### Motivation
+
+CMFC001 uses an INA228 digital power monitor and a 1 mΩ Kelvin shunt on the positive 12 V HDD backplane feed. The fan branch is upstream of the shunt and is not measured. The primary control requirements are enclosure power-state detection and feedforward estimation of HDD thermal load, not precision energy metering.
+
+A lower-cost analog high-side current-sense amplifier and the XIAO RP2350's integrated 12-bit ADC may satisfy these requirements with fewer components, simpler routing, wider pin spacing, easier sourcing and assembly, and less device-specific firmware.
+
+### Candidate architecture
+
+Evaluate the TI INA190A4 (200 V/V gain) or equivalent. Retain high-side Kelvin sensing and common system ground; a low-side shunt could introduce ground offsets or alternate return paths through USB. Use a 3.3 V amplifier supply, local bypass capacitor, suitable input/output filtering and an available ADC channel. Ground REF for unidirectional measurement; configure enable as required by the selected package. Consider a reference offset if near-zero output swing limits power-state detection.
+
+The INA190 offers SC70-6 (0.65 mm pitch) and thin SOT-23-8 (0.65 mm pitch) options versus the INA228 VSSOP-10 (0.5 mm pitch). Verify exact package pinout and land pattern before implementation. Compare actual distributor availability and complete circuit cost, not just IC price. Eliminate I²C pull-ups and address circuitry only if no other devices require them.
+
+### Nominal measurement performance
+
+For a nominal 3.3 V ADC reference, 12-bit conversion and 200 V/V gain, the ideal current step is 3.3 / (4096 × gain × shunt resistance).
+
+| Parameter | 1 mΩ | 1.5 mΩ |
+| --- | ---: | ---: |
+| Ideal full-scale current | 16.5 A | 11 A |
+| Ideal current step | 4.03 mA | 2.69 mA |
+| Equivalent power step at 12 V | 48.3 mW | 32.2 mW |
+| Shunt drop at 9 A | 9 mV | 13.5 mV |
+| Shunt dissipation at 9 A | 81 mW | 121.5 mW |
+| Amplifier output at 9 A | 1.8 V | 2.7 V |
+
+These are calculations, not measured accuracy or guaranteed usable range. Output swing, ADC noise and nonlinearity, reference stability, amplifier offset and gain error, shunt tolerance and temperature drift all matter. The 9 A comparison is based on the supply label, not an authorization to exceed the existing 7 A barrel connector rating. Preserve startup headroom and verify shunt pulse ratings.
+
+A provisional target is 10–20 mA usable resolution and ±50 mA calibrated accuracy, subject to measured control requirements. Averaging may reduce random noise but cannot eliminate systematic errors.
+
+### Trade-offs and validation
+
+The analog approach loses integrated bus voltage, power, energy and charge measurements. Estimate power using nominal supply voltage only if its variation is acceptable; otherwise evaluate an additional ADC voltage-divider channel. Verify ADC availability alongside the two thermistors, ADC reference quality, input settling, filtering, calibration, and amplifier behavior when USB power and the 12 V supply sequence independently.
+
+- [ ] Use CMFC001 telemetry to characterize off, standby, spinning idle, active I/O and startup loads.
+- [ ] Establish minimum useful accuracy, resolution, dynamic range and response time for thermal control and power-state detection.
+- [ ] Replay quantized/noisy telemetry through the cooling algorithm to assess sensitivity to reduced precision.
+- [ ] Bench-test candidate analog hardware, including near-zero output, temperature drift, saturation and recovery, and power sequencing.
+- [ ] Compare full BOM cost, sourcing, PCB routing/area, assembly effort and firmware complexity.
+- [ ] Select gain, shunt and package only after validation.
+
+No schematic, PCB, firmware, BOM or manufacturing changes are proposed for CMFC001. No specific future revision is committed to this architecture.
+
+### References
+
+- [TI INA190 datasheet](https://www.ti.com/lit/ds/symlink/ina190.pdf)
+- [TI INA228 datasheet](https://www.ti.com/lit/ds/symlink/ina228.pdf)
+- [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
+- [Hardware revision register](hardware-revisions.md)
