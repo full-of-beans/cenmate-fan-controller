@@ -54,3 +54,50 @@ No schematic, PCB, firmware, BOM or manufacturing changes are proposed for CMFC0
 - [TI INA228 datasheet](https://www.ti.com/lit/ds/symlink/ina228.pdf)
 - [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
 - [Hardware revision register](hardware-revisions.md)
+
+## Surface-mount alternatives for Q1 and Q2
+
+**Status: Proposed — pending validation.**
+
+Replace the two through-hole 2N3904 NPN transistors in the fan tachometer interfaces with either of the following options. Preserve the existing circuit function and independent channels.
+
+| Parameter | Individual transistors | Dual transistor |
+| --- | --- | --- |
+| Candidate | MMBT3904 | onsemi MBT3904DW1T1G |
+| Quantity | 2 | 1 |
+| Package | SOT-23-3 | SOT-363 / SC70-6 |
+| Nominal body dimensions | 2.9 × 1.3 mm each | 2.0 × 1.25 mm |
+| Lead pitch | 0.95 mm | 0.65 mm |
+| Total solder joints | 6 | 6 |
+| Nominal combined body area | 7.54 mm² | 2.50 mm² |
+
+Body area excludes pads, courtyards and routing; compare actual KiCad land patterns before selecting a package.
+
+Both options eliminate six through-hole joints and permit reflow assembly. Individual SOT-23 devices offer easier handling, wider pitch and independent placement near each tachometer circuit. The dual package reduces component placements by one and nominal body area by about 67% relative to two SOT-23 devices, but concentrates routing and requires finer placement. Its 0.65 mm pitch is still wider than the existing INA228's 0.50 mm pitch.
+
+- [ ] Verify manufacturer-specific pin mapping, voltage/current ratings, gain and saturation behavior at actual tachometer operating currents.
+- [ ] Compare routing, courtyard area, component pricing and assembly/rework effort.
+- [ ] Validate both independent tachometer channels and startup behavior with the selected device.
+
+Reference: [onsemi MBT3904DW1T1G datasheet](https://www.onsemi.com/pdf/datasheet/mbt3904dw1t1-d.pdf).
+
+## Transition ordinary resistors from 0805 to 0603
+
+**Status: Proposed — pending validation.**
+
+Evaluate standardizing ordinary low-power chip resistors on 0603 (1608 metric) rather than 0805 (2012 metric) for future revisions.
+
+| Parameter | 0805 | 0603 |
+| --- | ---: | ---: |
+| Nominal body dimensions | 2.0 × 1.25 mm | 1.6 × 0.8 mm |
+| Nominal body area | 2.50 mm² | 1.28 mm² |
+
+This represents about 49% less nominal body area per resistor, not necessarily the same reduction in PCB courtyard area. Potential benefits include routing flexibility and more compact placement. The existing Murata NCU18XH103F60RB thermistors TH1 and TH2 already use 0603 packages, providing relevant assembly experience with CMFC001.
+
+Evaluate PWM series resistors, tachometer bias resistors, thermistor pull-ups, gate bias resistors and any future ADC filter resistor. Retain larger packages wherever power dissipation, voltage rating, pulse capability, tolerance, temperature coefficient or rework requirements justify them. The high-current Kelvin shunt is excluded. Capacitor package changes are not part of this proposal.
+
+- [ ] Review CMFC001 assembly and rework experience before committing to smaller passives.
+- [ ] Verify electrical ratings and derating for each resistor and select suitable manufacturer parts.
+- [ ] Compare actual KiCad footprints, stencil apertures, routing and BOM cost.
+
+These proposals are independent of the analog current-sensing proposal and do not change the ordered CMFC001 hardware.
